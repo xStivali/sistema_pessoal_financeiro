@@ -1,0 +1,14 @@
+# Segredos — nunca versionar
+.env
+.env.*
+!.env.example
+
+# Dependências e builds
+node_modules/
+dist/
+.vercel/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+*.log

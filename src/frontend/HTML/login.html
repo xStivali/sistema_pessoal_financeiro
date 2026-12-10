@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Entrar · Meu Financeiro</title>
+  <link rel="stylesheet" href="../CSS/style.css">
+</head>
+
+<body>
+  <main class="auth">
+    <div class="auth-card card">
+      <div class="brand"><span class="brand-mark">MF</span> Meu Financeiro</div>
+      <p class="muted small">Acesso restrito</p>
+
+      <!-- O backend valida e responde com um cookie de sessão (httpOnly). -->
+      <form class="form" id="login-form" method="post" action="/api/auth/login" autocomplete="on">
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+
+        <div class="field">
+          <label for="otp">Código do autenticador</label>
+          <input id="otp" name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                 autocomplete="one-time-code" placeholder="000000" required>
+          <span class="hint">6 dígitos do app autenticador no celular</span>
+        </div>
+
+        <!-- Mensagem de erro: o backend nunca diz qual campo errou -->
+        <div class="callout" id="login-error" role="alert" hidden>
+          <span>E-mail, senha ou código inválidos.</span>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+      </form>
+
+      <p class="auth-foot">Após 5 tentativas erradas o acesso é bloqueado por 15 minutos.</p>
+    </div>
+  </main>
+</body>
+</html>
