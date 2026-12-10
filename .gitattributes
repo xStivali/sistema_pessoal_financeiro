@@ -1,0 +1,3 @@
+# Estatística de linguagens do GitHub (Linguist)
+*.ts linguist-language=TypeScript
+package-lock.json linguist-generated=true
