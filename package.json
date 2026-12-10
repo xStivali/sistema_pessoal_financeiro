@@ -1,0 +1,39 @@
+{
+  "name": "meu-financeiro",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "tsx watch --env-file=src/backend/.env src/backend/server.ts",
+    "dev:web": "vite",
+    "build": "vite build",
+    "typecheck": "tsc -p . && tsc -p src/frontend",
+    "test": "vitest run",
+    "db:push": "drizzle-kit push",
+    "pluggy:check": "tsx --env-file=src/backend/.env src/backend/scripts/pluggy-check.ts",
+    "sync": "tsx --env-file=src/backend/.env src/backend/scripts/sync.ts",
+    "credenciais": "tsx src/backend/scripts/gerar-credenciais.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@hono/zod-validator": "^0.9.1",
+    "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.1",
+    "otplib": "^13.6.0",
+    "pluggy-sdk": "^0.93.0",
+    "postgres": "^4.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
