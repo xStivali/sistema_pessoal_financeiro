@@ -72,10 +72,17 @@ function installmentOf(r: InstallmentRow): [number, number] | null {
   return m ? [Number(m[1]), Number(m[2])] : null;
 }
 
-/** Parcelas que ainda vão cair depois da fatura aberta (o saldo do Pluggy já as inclui). */
-export function futureInstallments(rows: InstallmentRow[], after: string | null): number {
+/**
+ * Parcelas que ainda vão cair depois da fatura aberta (o saldo do Pluggy já as inclui).
+ * until: fechamento da fatura aberta. O Nubank já lista as parcelas futuras com data futura;
+ * essas linhas não são "a última parcela lançada" e entram na contagem do que falta.
+ * A anuidade parcelada não reserva limite: o saldo do cartão não inclui as parcelas futuras dela.
+ */
+export function futureInstallments(rows: InstallmentRow[], after: string | null, until: string | null = null): number {
   const latest = new Map<string, { row: InstallmentRow; n: number; of: number }>();
   for (const r of rows) {
+    if (until && r.date > until) continue;
+    if (/ANUIDADE/i.test(r.description)) continue;
     const parc = installmentOf(r);
     if (!parc) continue;
     const [n, of] = parc;
@@ -104,11 +111,15 @@ export async function getCards(today: string): Promise<CardDTO[]> {
   const paidMonths = (itemId: string) => new Set(marks.filter((m) => m.itemId === itemId).map((m) => m.month));
   const picks = new Map(cardAccounts.map((a) => [a.id, pickBill(bills.filter((b) => b.accountId === a.id), today, paidMonths(a.itemId))]));
 
-  const parcels = await db().select().from(transactions).where(and(
-    inArray(transactions.accountId, ids),
-    eq(transactions.direction, "DEBIT"),
-    or(isNotNull(transactions.installments), ilike(transactions.description, "%PARC%")),
-  ));
+  const [parcels, credits] = await Promise.all([
+    db().select().from(transactions).where(and(
+      inArray(transactions.accountId, ids),
+      eq(transactions.direction, "DEBIT"),
+      or(isNotNull(transactions.installments), ilike(transactions.description, "%PARC%")),
+    )),
+    db().select({ accountId: transactions.accountId, date: transactions.date, amount: transactions.amount })
+      .from(transactions).where(and(inArray(transactions.accountId, ids), eq(transactions.direction, "CREDIT"))),
+  ]);
 
   const order = env.pluggyItems.map((i) => i.id);
   const byItem = new Map<string, CardDTO & { main: number }>();
@@ -120,8 +131,13 @@ export async function getCards(today: string): Promise<CardDTO[]> {
       card = { amount: pick.bill.total, paid: pick.bill.paid, status: "closed", closeDate: pick.bill.closeDate, dueDate: pick.bill.dueDate, estimated: false };
     } else {
       // Saldo do cartão = fatura aberta + parcelas futuras (+ o que falta da fatura marcada como paga)
-      const future = futureInstallments(parcels.filter((t) => t.accountId === acc.id), pick.after);
-      card = { amount: round2(Math.max(0, acc.balance - future - pick.outstanding)), paid: 0, status: "open", closeDate: pick.closeDate, dueDate: pick.dueDate, estimated: true };
+      const future = futureInstallments(parcels.filter((t) => t.accountId === acc.id), pick.after, pick.closeDate ?? today);
+      // Marcada como paga no check-list: o pagamento que o banco já lançou depois do fechamento já saiu do saldo
+      const received = pick.outstanding > 0
+        ? credits.filter((t) => t.accountId === acc.id && pick.after && t.date > pick.after).reduce((s, t) => s + t.amount, 0)
+        : 0;
+      const outstanding = Math.max(0, pick.outstanding - received);
+      card = { amount: round2(Math.max(0, acc.balance - future - outstanding)), paid: 0, status: "open", closeDate: pick.closeDate, dueDate: pick.dueDate, estimated: true };
     }
 
     const current = byItem.get(acc.itemId);

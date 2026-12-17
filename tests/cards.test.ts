@@ -67,8 +67,33 @@ describe("futureInstallments", () => {
   });
 
   it("sem dados de parcela, lê o PARC da descrição", () => {
-    const row = { date: "2026-12-01", description: "ANUIDADE TIT-PARC 06/12 BR", amount: 34, installment: null, installments: null, purchaseDate: null };
+    const row = { date: "2026-12-01", description: "OTICA VISAO PARC 06/12 BR", amount: 34, installment: null, installments: null, purchaseDate: null };
     expect(futureInstallments([row], "2026-12-02")).toBe(170);
+  });
+
+  it("parcelas futuras já listadas pelo banco (Nubank) contam como futuras", () => {
+    const rows = [
+      parc("2026-12-15", "Boa Vista Fit 1/5", 107.94, 1, 5, "2026-12-15"),
+      parc("2027-01-15", "Boa Vista Fit 2/5", 107.94, 2, 5, "2026-12-15"),
+      parc("2027-02-15", "Boa Vista Fit 3/5", 107.94, 3, 5, "2026-12-15"),
+      parc("2027-03-15", "Boa Vista Fit 4/5", 107.94, 4, 5, "2026-12-15"),
+      parc("2027-04-15", "Boa Vista Fit 5/5", 107.94, 5, 5, "2026-12-15"),
+    ];
+    expect(futureInstallments(rows, "2026-12-02", "2027-01-02")).toBeCloseTo(431.76, 2);
+  });
+
+  it("parcela futura listada dentro da fatura aberta não conta como futura", () => {
+    const rows = [
+      parc("2026-11-25", "Loja 1/3", 50, 1, 3, "2026-11-25"),
+      parc("2026-12-25", "Loja 2/3", 50, 2, 3, "2026-11-25"),
+      parc("2027-01-25", "Loja 3/3", 50, 3, 3, "2026-11-25"),
+    ];
+    expect(futureInstallments(rows, "2026-12-02", "2027-01-02")).toBe(50);
+  });
+
+  it("anuidade parcelada não conta (não reserva limite)", () => {
+    const row = { date: "2026-12-01", description: "ANUIDADE DIFERENCIADA TIT-PARC 06/12 BR", amount: 34, installment: null, installments: null, purchaseDate: null };
+    expect(futureInstallments([row], "2026-12-02")).toBe(0);
   });
 
   it("sem parcelas restantes", () => {
