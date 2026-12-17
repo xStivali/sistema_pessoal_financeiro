@@ -1,14 +1,13 @@
 # Meu Financeiro
 
-Sistema pessoal de controle financeiro. Junta os gastos dos bancos (via [Pluggy](https://pluggy.ai) / Open Finance) com contas lançadas à mão, mostra para onde o dinheiro vai e calcula um plano de ação para cada meta. Feito para um único usuário, com login protegido por senha + código do autenticador.
+Sistema pessoal de controle financeiro. Junta os gastos dos bancos (via [Pluggy](https://pluggy.ai) / Open Finance) com contas lançadas à mão, e mostra para onde o dinheiro vai. Feito para um único usuário, com login protegido por senha + código do autenticador.
 
 ## Funcionalidades
 
 - **Visão geral** — fatura atual de cada cartão (fechada ou aberta, com datas de fechamento e vencimento); clique no cartão para ver as compras do mês, em lista ou por categoria.
 - **Contas fixas manuais** (faculdade, consórcio…) com valor editável direto no card, ou travado.
 - **Histórico de faturas** — gráfico de barras por mês, uma barra por banco.
-- **DRE do mês** — salário menos faturas de cartão e contas fixas, com o resultado em verde ou vermelho.
-- **Metas** com plano de ação calculado (sem IA): aporte necessário, prazo realista no ritmo atual, cortes sugeridos por categoria e check-list mensal do que foi guardado.
+- **DRE** — salário do mês menos o que vence no mês seguinte (faturas e contas fixas), conta por conta, mostrando quanto sobra depois de cada uma.
 - Sincronização diária automática (Vercel Cron) e botão "Atualizar".
 
 ## Stack
@@ -43,16 +42,15 @@ src/
       cards.ts               Fatura atual e histórico de faturas
       dre.ts                 DRE do mês e salário
       entries.ts             Lançamentos manuais
-      goals.ts               Metas, reservas e check-list mensal
-      plan.ts                Cálculo do plano de ação (funções puras)
+      money.ts               Arredondamento de valores
     routes/                  Rotas HTTP e validação (zod)
     scripts/                 Utilitários de terminal
   frontend/
-    *.html                   Páginas: login, visão geral, DRE, metas
+    *.html                   Páginas: login, visão geral, DRE
     css/style.css            Tema escuro
     ts/lib/                  API, formatação, DOM, janela modal, gráfico e layout comum
     ts/pages/                Script de cada página
-tests/                       Testes do plano e da API ponta a ponta
+tests/                       Testes dos cartões e da API ponta a ponta
 ```
 
 ## Rodando localmente

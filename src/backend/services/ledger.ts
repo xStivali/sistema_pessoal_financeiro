@@ -1,16 +1,14 @@
 // Leitura dos dados brutos: gastos dos bancos e lançamentos manuais.
 
 import { and, asc, desc, eq, gte, lt } from "drizzle-orm";
-import { addMonths, monthRange, monthOf, type Month } from "../../shared/month.js";
+import { monthRange, monthOf, type Month } from "../../shared/month.js";
 import type { CategoryTotal, EntryDTO } from "../../shared/types.js";
 import { db, schema } from "../db/client.js";
 import { isSpending, translateCategory } from "../pluggy/categories.js";
-import { round2 } from "./plan.js";
+import { round2 } from "./money.js";
 import { internalTransfers } from "./transfers.js";
 
-const { accounts, transactions, investments, entries, entryPayments, goalAllocations } = schema;
-
-export const AVERAGE_MONTHS = 3;
+const { accounts, transactions, investments, entries, entryPayments } = schema;
 
 export interface Spending {
   id: string;
@@ -75,16 +73,8 @@ export async function loadInstitutions(): Promise<Map<string, string>> {
 }
 
 export async function loadInvestments() {
-  const [invs, allocs] = await Promise.all([
-    db().select().from(investments).orderBy(desc(investments.balance)),
-    db().select().from(goalAllocations),
-  ]);
-  const reservedBy = new Map<string, number>();
-  for (const a of allocs) reservedBy.set(a.investmentId, (reservedBy.get(a.investmentId) ?? 0) + a.amount);
-  return invs.map((i) => ({
-    id: i.id, itemId: i.itemId, institution: i.institution, name: i.name, type: i.type,
-    balance: i.balance, reserved: round2(reservedBy.get(i.id) ?? 0),
-  }));
+  const invs = await db().select().from(investments).orderBy(desc(investments.balance));
+  return invs.map((i) => ({ id: i.id, itemId: i.itemId, institution: i.institution, name: i.name, type: i.type, balance: i.balance }));
 }
 
 export function appliesTo(entry: EntryRow, month: Month): boolean {
@@ -128,14 +118,4 @@ export function monthTotals(month: Month, spending: Spending[], allEntries: Entr
   const bankTotal = sumBy(spending.filter((s) => s.month === month), (s) => s.amount);
   const spent = round2(bankTotal + offBankTotal);
   return { income, offBank, offBankTotal, bankTotal, spent, surplus: round2(income - spent) };
-}
-
-/** Médias dos últimos meses completos (antes de `month`). */
-export async function averages(month: Month) {
-  const from = addMonths(month, -AVERAGE_MONTHS);
-  const [spending, allEntries] = await Promise.all([loadSpending(from, month), loadEntries()]);
-  const months = Array.from({ length: AVERAGE_MONTHS }, (_, i) => addMonths(from, i));
-  const surplusAverage = round2(months.reduce((s, m) => s + monthTotals(m, spending, allEntries).surplus, 0) / AVERAGE_MONTHS);
-  const categoryAverages = groupByCategory(spending, AVERAGE_MONTHS);
-  return { surplusAverage, categoryAverages };
 }

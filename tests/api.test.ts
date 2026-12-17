@@ -158,31 +158,6 @@ describe("API ponta a ponta", () => {
     expect(all.body).toHaveLength(4);
   });
 
-  it("metas: reserva, limite do investimento e plano", async () => {
-    const over = await call("/goals", "POST", { name: "X", target: 1000, deadline: "2099-01", priority: 1, allocations: [{ investmentId: "inv-2", amount: 6000 }] });
-    expect(over.status).toBe(400);
-    expect(over.body.error).toContain("livres");
-
-    const g1 = await call("/goals", "POST", { name: "Reserva", target: 30000, deadline: "2099-01", priority: 1, allocations: [{ investmentId: "inv-1", amount: 8000 }] });
-    expect(g1.status).toBe(201);
-    const g2 = await call("/goals", "POST", { name: "Viagem", target: 8000, deadline: "2099-01", priority: 2, allocations: [{ investmentId: "inv-1", amount: 2000 }, { investmentId: "inv-2", amount: 1000 }] });
-    expect(g2.status).toBe(201);
-    const full = await call("/goals", "POST", { name: "Z", target: 100, deadline: "2099-01", priority: 3, allocations: [{ investmentId: "inv-1", amount: 1 }] });
-    expect(full.status).toBe(400);
-
-    const goals = (await call("/goals")).body;
-    expect(goals.reserved).toBe(11000);
-    expect(goals.free).toBe(4000);
-    expect(goals.goals.map((g: any) => g.name)).toEqual(["Reserva", "Viagem"]);
-    expect(goals.goals[0].saved).toBe(8000);
-    expect(goals.investments.find((i: any) => i.id === "inv-1").reserved).toBe(10000);
-
-    const upd = await call(`/goals/${g2.body.id}`, "PUT", { name: "Viagem", target: 8000, deadline: "2099-01", priority: 2, allocations: [{ investmentId: "inv-1", amount: 2000 }] });
-    expect(upd.status).toBe(200);
-    expect((await call(`/goals/${g2.body.id}`, "DELETE")).status).toBe(200);
-    expect((await call("/goals")).body.reserved).toBe(8000);
-  });
-
   it("cartões: histórico de faturas e compras do mês", async () => {
     const history = (await call("/cards/history")).body;
     expect(history.banks).toEqual([{ itemId: "item-nu", name: "Nubank" }]);
@@ -219,18 +194,6 @@ describe("API ponta a ponta", () => {
     const after = (await call(`/dre?month=${addMonths(dueMonth, -1)}`)).body;
     expect(after.lines[0].before).toBe(4000);
     expect(after.result).toBe(3229.7);
-  });
-
-  it("metas: check-list mensal soma ao guardado", async () => {
-    const goal = (await call("/goals")).body.goals[0];
-    expect(goal.start).toBe(thisMonth);
-    expect((await call(`/goals/${goal.id}/checks`, "PUT", { month: thisMonth, done: true })).status).toBe(200);
-    const checked = (await call("/goals")).body.goals[0];
-    expect(checked.checks).toEqual([{ month: thisMonth, amount: goal.requiredMonthly }]);
-    expect(checked.saved).toBe(Math.round((goal.saved + goal.requiredMonthly) * 100) / 100);
-    expect((await call(`/goals/${goal.id}/checks`, "PUT", { month: thisMonth, done: false })).status).toBe(200);
-    expect((await call("/goals")).body.goals[0].saved).toBe(goal.saved);
-    expect((await call("/goals/999/checks", "PUT", { month: thisMonth, done: true })).status).toBe(404);
   });
 
   it("logout encerra a sessão", async () => {

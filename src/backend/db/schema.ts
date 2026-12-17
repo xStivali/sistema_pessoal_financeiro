@@ -80,29 +80,6 @@ export const entryPayments = pgTable("entry_payments", {
   month: text("month").notNull(),
 }, (t) => [primaryKey({ columns: [t.entryId, t.month] })]);
 
-// Metas
-
-export const goals = pgTable("goals", {
-  id: serial("id").primaryKey(),
-  name: text("name").notNull(),
-  target: money("target").notNull(),
-  deadline: text("deadline").notNull(),
-  priority: integer("priority").notNull().default(1),
-  createdAt: createdAt(),
-});
-
-export const goalAllocations = pgTable("goal_allocations", {
-  goalId: integer("goal_id").notNull().references(() => goals.id, { onDelete: "cascade" }),
-  investmentId: text("investment_id").notNull(),
-  amount: money("amount").notNull(),
-}, (t) => [primaryKey({ columns: [t.goalId, t.investmentId] })]);
-
-export const goalChecks = pgTable("goal_checks", {
-  goalId: integer("goal_id").notNull().references(() => goals.id, { onDelete: "cascade" }),
-  month: text("month").notNull(),
-  amount: money("amount").notNull(),
-}, (t) => [primaryKey({ columns: [t.goalId, t.month] })]);
-
 // Controle interno
 
 export const loginAttempts = pgTable("login_attempts", {

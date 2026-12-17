@@ -1,13 +1,12 @@
-// Rotas de dados: visão geral, cartões, DRE, lançamentos manuais e metas.
+// Rotas de dados: visão geral, cartões, DRE e lançamentos manuais.
 
 import { Hono } from "hono";
 import { z } from "zod";
 import { createEntry, deleteEntry, listEntries, setPaid, updateAmount, updateEntry } from "../services/entries.js";
 import { getCardHistory } from "../services/cards.js";
 import { getDre, setSalary } from "../services/dre.js";
-import { createGoal, deleteGoal, GoalError, getGoals, setGoalCheck, updateGoal } from "../services/goals.js";
 import { getBankTransactions, getCardTransactions, getMonthPurchases, getSummary } from "../services/summary.js";
-import { amountBody, checkBody, entryBody, goalBody, idParam, monthQuery, paidBody, validate } from "./validation.js";
+import { amountBody, entryBody, idParam, monthQuery, paidBody, validate } from "./validation.js";
 
 const itemParam = z.object({ itemId: z.string().min(1).max(100) });
 const today = () => new Date().toISOString().slice(0, 10);
@@ -54,19 +53,3 @@ export const entryRoutes = new Hono()
   })
   .delete("/:id", validate("param", idParam), async (c) =>
     (await deleteEntry(c.req.valid("param").id)) ? c.json({ ok: true }) : c.json(notFound, 404));
-
-export const goalRoutes = new Hono()
-  .get("/", async (c) => c.json(await getGoals()))
-  .post("/", validate("json", goalBody), async (c) => c.json(await createGoal(c.req.valid("json")), 201))
-  .put("/:id", validate("param", idParam), validate("json", goalBody), async (c) => {
-    const goal = await updateGoal(c.req.valid("param").id, c.req.valid("json"));
-    return goal ? c.json(goal) : c.json(notFound, 404);
-  })
-  .put("/:id/checks", validate("param", idParam), validate("json", checkBody), async (c) => {
-    const { month, done } = c.req.valid("json");
-    return (await setGoalCheck(c.req.valid("param").id, month, done)) ? c.json({ ok: true }) : c.json(notFound, 404);
-  })
-  .delete("/:id", validate("param", idParam), async (c) =>
-    (await deleteGoal(c.req.valid("param").id)) ? c.json({ ok: true }) : c.json(notFound, 404));
-
-export { GoalError };

@@ -1,5 +1,3 @@
-import type { GoalStatus } from "../../../shared/types";
-
 const brlFormat = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
 export const brl = (n: number) => brlFormat.format(n);
@@ -40,10 +38,3 @@ export function parseMoney(text: string): number {
 export function moneyInput(n: number): string {
   return n.toFixed(2).replace(".", ",");
 }
-
-export const GOAL_STATUS: Record<GoalStatus, { label: string; badge: string }> = {
-  done: { label: "Concluída", badge: "badge-good" },
-  on_track: { label: "No ritmo", badge: "badge-good" },
-  behind: { label: "Não cabe no prazo", badge: "badge-critical" },
-  waiting: { label: "Aguardando sobra", badge: "badge-warning" },
-};

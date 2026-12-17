@@ -1,7 +1,7 @@
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { currentMonth, isMonth } from "../../shared/month.js";
-import { round2 } from "../services/plan.js";
+import { round2 } from "../services/money.js";
 
 const money = z.number().finite().nonnegative().max(1_000_000_000).transform(round2);
 const month = z.string().refine(isMonth, "Mês inválido (use AAAA-MM).");
@@ -35,16 +35,6 @@ export const entryBody = z.object({
 export const amountBody = z.object({ amount: money });
 
 export const paidBody = z.object({ month, paid: z.boolean() });
-
-export const checkBody = z.object({ month, done: z.boolean() });
-
-export const goalBody = z.object({
-  name: z.string().trim().min(1).max(80),
-  target: money.refine((n) => n > 0, "Valor alvo deve ser maior que zero."),
-  deadline: month,
-  priority: z.number().int().min(1).max(99),
-  allocations: z.array(z.object({ investmentId: z.string().min(1).max(100), amount: money })).max(50),
-});
 
 /** Validador que responde { error } com a primeira mensagem do zod. */
 export const validate = <T extends z.ZodType>(target: "json" | "query" | "param", schema: T) =>

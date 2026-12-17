@@ -9,13 +9,12 @@ import { monthLabel, syncLabel } from "./format";
 const NAV = [
   { href: "/index.html", page: "index", label: "Visão geral", icon: '<path d="M3 13h8V3H3zM13 21h8v-8h-8zM13 3v6h8V3zM3 21h8v-4H3z"/>' },
   { href: "/dre.html", page: "dre", label: "DRE", icon: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>' },
-  { href: "/metas.html", page: "metas", label: "Metas", icon: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>' },
 ];
 
 const SYNC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>';
 
 interface ShellOptions {
-  page: "index" | "dre" | "metas";
+  page: "index" | "dre";
   /** Botões extras, à esquerda de "Atualizar". */
   actions?: string;
   withMonth?: boolean;

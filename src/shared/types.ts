@@ -3,7 +3,6 @@
 import type { Month } from "./month.js";
 
 export type EntryKind = "income" | "expense" | "receivable";
-export type GoalStatus = "done" | "on_track" | "behind" | "waiting";
 
 export interface CategoryTotal {
   category: string;
@@ -25,7 +24,6 @@ export interface InvestmentDTO {
   name: string;
   type: string;
   balance: number;
-  reserved: number;
 }
 
 export interface BankSummary {
@@ -110,15 +108,6 @@ export interface EntryDTO {
   paid: boolean;
 }
 
-export interface GoalProgressDTO {
-  id: number;
-  name: string;
-  target: number;
-  saved: number;
-  pct: number;
-  status: GoalStatus;
-}
-
 export interface SummaryDTO {
   month: Month;
   cards: CardDTO[];
@@ -128,7 +117,6 @@ export interface SummaryDTO {
   surplus: number;
   surplusPct: number;
   invested: number;
-  reserved: number;
   receivable: number;
   banks: BankSummary[];
   offBank: { total: number; share: number; entries: EntryDTO[] };
@@ -136,48 +124,7 @@ export interface SummaryDTO {
   bills: EntryDTO[];
   /** O que vence no mês que vem: faturas e contas fixas. */
   next: { month: Month; cards: CardDTO[]; bills: EntryDTO[]; total: number; outside: CardDTO[] };
-  goals: GoalProgressDTO[];
   lastSync: string | null;
-}
-
-export interface CutSuggestion {
-  category: string;
-  average: number;
-  newLimit: number;
-  cut: number;
-}
-
-export interface GoalAllocationDTO {
-  investmentId: string;
-  investmentName: string;
-  amount: number;
-}
-
-export interface GoalPlanDTO extends GoalProgressDTO {
-  deadline: Month;
-  priority: number;
-  remaining: number;
-  monthsLeft: number;
-  requiredMonthly: number;
-  availableMonthly: number;
-  gap: number;
-  realisticMonth: Month | null;
-  realisticMonths: number | null;
-  cuts: CutSuggestion[];
-  cutsCoverGap: boolean;
-  canUseFree: boolean;
-  allocations: GoalAllocationDTO[];
-  start: Month;
-  checks: { month: Month; amount: number }[];
-}
-
-export interface GoalsDTO {
-  surplusAverage: number;
-  invested: number;
-  reserved: number;
-  free: number;
-  goals: GoalPlanDTO[];
-  investments: InvestmentDTO[];
 }
 
 export interface EntriesDTO {
@@ -197,14 +144,6 @@ export interface EntryInput {
   recurring: boolean;
   locked: boolean;
   month: Month | null;
-}
-
-export interface GoalInput {
-  name: string;
-  target: number;
-  deadline: Month;
-  priority: number;
-  allocations: { investmentId: string; amount: number }[];
 }
 
 export interface MeDTO {

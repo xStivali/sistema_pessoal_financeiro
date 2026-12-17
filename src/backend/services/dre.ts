@@ -6,7 +6,7 @@ import type { DreDTO, DreLine } from "../../shared/types.js";
 import { db, schema } from "../db/client.js";
 import { billsByMonth } from "./cards.js";
 import { appliesTo, loadEntries, loadInstitutions } from "./ledger.js";
-import { round2 } from "./plan.js";
+import { round2 } from "./money.js";
 
 const { entries } = schema;
 const SALARY = "Salário";

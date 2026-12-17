@@ -13,7 +13,6 @@ export default defineConfig({
         index: resolve(root, "index.html"),
         login: resolve(root, "login.html"),
         dre: resolve(root, "dre.html"),
-        metas: resolve(root, "metas.html"),
       },
     },
   },

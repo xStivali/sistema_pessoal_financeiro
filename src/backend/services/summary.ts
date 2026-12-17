@@ -6,12 +6,11 @@ import type { BankSummary, CardTransactionsDTO, MonthPurchasesDTO, SummaryDTO, T
 import { db, schema } from "../db/client.js";
 import { env } from "../env.js";
 import { getCards } from "./cards.js";
-import { getGoals } from "./goals.js";
 import {
   appliesTo, groupByCategory, loadEntries, loadInstitutions, loadInvestments, loadPaidIds, loadSpending,
   monthTotals, sumBy, toEntryDTO, type Spending,
 } from "./ledger.js";
-import { round2 } from "./plan.js";
+import { round2 } from "./money.js";
 import { getState } from "./state.js";
 
 const SUBTYPE_LABEL: Record<string, string> = {
@@ -30,14 +29,13 @@ export function toTransactionDTO(s: Spending): TransactionDTO {
 
 export async function getSummary(month: Month): Promise<SummaryDTO> {
   const today = new Date().toISOString().slice(0, 10);
-  const [spending, allEntries, paid, institutions, invs, accountRows, goalsData, lastSync, cards] = await Promise.all([
+  const [spending, allEntries, paid, institutions, invs, accountRows, lastSync, cards] = await Promise.all([
     loadSpending(month, addMonths(month, 1)),
     loadEntries(),
     loadPaidIds(month),
     loadInstitutions(),
     loadInvestments(),
     db().select().from(schema.accounts),
-    getGoals(),
     getState("last_sync"),
     getCards(today),
   ]);
@@ -84,8 +82,7 @@ export async function getSummary(month: Month): Promise<SummaryDTO> {
     spent: totals.spent,
     surplus: totals.surplus,
     surplusPct: share(totals.surplus, totals.income),
-    invested: goalsData.invested,
-    reserved: goalsData.reserved,
+    invested: sumBy(invs, (i) => i.balance),
     receivable: sumBy(allEntries.filter((e) => e.kind === "receivable"), (e) => e.amount),
     banks,
     offBank: { total: totals.offBankTotal, share: share(totals.offBankTotal, totals.spent), entries: totals.offBank.map(dto) },
@@ -98,7 +95,6 @@ export async function getSummary(month: Month): Promise<SummaryDTO> {
       total: round2(sumBy(nextCards, (c) => c.amount) + sumBy(nextBills, (e) => e.amount)),
       outside: cards.filter((c) => !nextCards.includes(c)),
     },
-    goals: goalsData.goals.map((g) => ({ id: g.id, name: g.name, target: g.target, saved: g.saved, pct: g.pct, status: g.status })),
     lastSync,
   };
 }

@@ -5,7 +5,7 @@ import type { Month } from "../../shared/month.js";
 import type { CardDTO, CardHistoryDTO } from "../../shared/types.js";
 import { db, schema } from "../db/client.js";
 import { env } from "../env.js";
-import { round2 } from "./plan.js";
+import { round2 } from "./money.js";
 
 const { accounts, cardBills, cardPayments, transactions } = schema;
 
