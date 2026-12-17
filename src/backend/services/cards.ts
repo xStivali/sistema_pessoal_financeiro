@@ -160,6 +160,7 @@ export interface MonthBill {
   total: number;
   paid: number;
   estimated: boolean;
+  dueDate: string;
 }
 
 /** Total das faturas por banco e mês de vencimento; a fatura aberta entra como estimativa. */
@@ -171,21 +172,23 @@ export async function billsByMonth(today: string) {
     : [];
 
   const byItem = new Map<string, Map<Month, MonthBill>>();
-  const add = (itemId: string, month: Month, total: number, paid: number, estimated: boolean) => {
+  const add = (itemId: string, dueDate: string, total: number, paid: number, estimated: boolean) => {
     const months = byItem.get(itemId) ?? new Map<Month, MonthBill>();
+    const month = dueDate.slice(0, 7);
     const current = months.get(month);
     months.set(month, {
       total: round2((current?.total ?? 0) + total),
       paid: round2((current?.paid ?? 0) + paid),
       estimated: estimated || (current?.estimated ?? false),
+      dueDate: current && current.dueDate < dueDate ? current.dueDate : dueDate,
     });
     byItem.set(itemId, months);
   };
 
-  for (const b of bills) add(b.itemId, b.dueDate.slice(0, 7), b.total, b.paid, false);
+  for (const b of bills) add(b.itemId, b.dueDate, b.total, b.paid, false);
   for (const c of cards) {
     if (c.status === "open" && c.dueDate && !byItem.get(c.itemId)?.has(c.dueDate.slice(0, 7))) {
-      add(c.itemId, c.dueDate.slice(0, 7), c.amount, 0, true);
+      add(c.itemId, c.dueDate, c.amount, 0, true);
     }
   }
   return { banks: cards.map(({ itemId, name }) => ({ itemId, name })), byItem };

@@ -38,8 +38,6 @@ export const paidBody = z.object({ month, paid: z.boolean() });
 
 export const checkBody = z.object({ month, done: z.boolean() });
 
-export const dreCheckBody = z.object({ month, lineId: z.string().min(3).max(120), paid: z.boolean() });
-
 export const goalBody = z.object({
   name: z.string().trim().min(1).max(80),
   target: money.refine((n) => n > 0, "Valor alvo deve ser maior que zero."),

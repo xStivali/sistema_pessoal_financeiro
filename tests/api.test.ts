@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from "vitest";
 import bcrypt from "bcryptjs";
 import { generate, generateSecret } from "otplib";
+import { addMonths } from "../src/shared/month.js";
 
 const totpSecret = generateSecret();
 Object.assign(process.env, {
@@ -198,33 +199,26 @@ describe("API ponta a ponta", () => {
     expect(purchases.groups.map((g: any) => [g.name, g.total, g.transactions.length])).toEqual([["Nubank", 250.4, 3]]);
   });
 
-  it("DRE: salário menos faturas e contas fixas", async () => {
+  it("DRE: salário do mês menos o que vence no mês seguinte, linha a linha", async () => {
     const dueMonth = (await call("/cards/history")).body.months[0].month;
-    const dre = (await call(`/dre?month=${dueMonth}`)).body;
+    const dre = (await call(`/dre?month=${addMonths(dueMonth, -1)}`)).body;
+    expect(dre.payMonth).toBe(dueMonth);
     expect(dre.salary).toBe(3500);
-    expect(dre.cardsTotal).toBe(250.4);
-    expect(dre.billsTotal).toBe(519.9);
+    expect(dre.lines.map((l: any) => [l.name, l.amount]).sort()).toEqual([["Consórcio", 420], ["Internet", 99.9], ["Nubank", 250.4]]);
+    expect(dre.lines.map((l: any) => l.dueDate)).toEqual([...dre.lines.map((l: any) => l.dueDate)].sort());
+    expect(dre.lines[0].before).toBe(3500);
+    for (const [i, l] of dre.lines.entries()) {
+      expect(l.after).toBeCloseTo(l.before - l.amount, 2);
+      if (i > 0) expect(l.before).toBe(dre.lines[i - 1].after);
+    }
+    expect(dre.total).toBe(770.3);
     expect(dre.result).toBe(2729.7);
+    expect(dre.lines[dre.lines.length - 1].after).toBe(2729.7);
 
     expect((await call("/dre/salary", "PUT", { amount: 4000 })).status).toBe(200);
-    const after = (await call(`/dre?month=${dueMonth}`)).body;
-    expect(after.income).toHaveLength(1);
+    const after = (await call(`/dre?month=${addMonths(dueMonth, -1)}`)).body;
+    expect(after.lines[0].before).toBe(4000);
     expect(after.result).toBe(3229.7);
-
-    const lines = [...after.cards, ...after.bills];
-    for (const l of lines) {
-      expect((await call("/dre/checks", "PUT", { month: dueMonth, lineId: l.id, paid: true })).status).toBe(200);
-    }
-    const paid = (await call(`/dre?month=${dueMonth}`)).body;
-    expect(paid.allPaid).toBe(true);
-    expect(paid.remaining).toBe(0);
-    expect(paid.paidTotal).toBe(770.3);
-
-    await call("/dre/checks", "PUT", { month: dueMonth, lineId: after.cards[0].id, paid: false });
-    const partial = (await call(`/dre?month=${dueMonth}`)).body;
-    expect(partial.allPaid).toBe(false);
-    expect(partial.remaining).toBe(250.4);
-    expect((await call("/dre/checks", "PUT", { month: dueMonth, lineId: "x:1", paid: true })).status).toBe(404);
   });
 
   it("metas: check-list mensal soma ao guardado", async () => {

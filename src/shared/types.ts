@@ -73,27 +73,25 @@ export interface MonthPurchasesDTO {
 
 export interface DreLine {
   id: string;
+  kind: "card" | "bill";
   name: string;
+  note: string;
+  /** Vencimento (AAAA-MM-DD); null para conta fixa sem dia. */
+  dueDate: string | null;
   amount: number;
-  note: string | null;
-  paid: boolean;
-  /** Pagamento identificado pelo banco (não pode ser desmarcado). */
-  auto: boolean;
+  /** Saldo antes e depois de pagar esta conta. */
+  before: number;
+  after: number;
 }
 
 export interface DreDTO {
+  /** Mês do salário. */
   month: Month;
+  /** Mês em que as contas vencem (o seguinte). */
+  payMonth: Month;
   salary: number | null;
-  income: DreLine[];
-  incomeTotal: number;
-  cards: DreLine[];
-  cardsTotal: number;
-  bills: DreLine[];
-  billsTotal: number;
-  expenses: number;
-  paidTotal: number;
-  remaining: number;
-  allPaid: boolean;
+  lines: DreLine[];
+  total: number;
   result: number;
 }
 

@@ -4,10 +4,10 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { createEntry, deleteEntry, listEntries, setPaid, updateAmount, updateEntry } from "../services/entries.js";
 import { getCardHistory } from "../services/cards.js";
-import { getDre, setDreCheck, setSalary } from "../services/dre.js";
+import { getDre, setSalary } from "../services/dre.js";
 import { createGoal, deleteGoal, GoalError, getGoals, setGoalCheck, updateGoal } from "../services/goals.js";
 import { getBankTransactions, getCardTransactions, getMonthPurchases, getSummary } from "../services/summary.js";
-import { amountBody, checkBody, dreCheckBody, entryBody, goalBody, idParam, monthQuery, paidBody, validate } from "./validation.js";
+import { amountBody, checkBody, entryBody, goalBody, idParam, monthQuery, paidBody, validate } from "./validation.js";
 
 const itemParam = z.object({ itemId: z.string().min(1).max(100) });
 const today = () => new Date().toISOString().slice(0, 10);
@@ -32,10 +32,6 @@ export const dreRoutes = new Hono()
   .put("/salary", validate("json", amountBody), async (c) => {
     await setSalary(c.req.valid("json").amount);
     return c.json({ ok: true });
-  })
-  .put("/checks", validate("json", dreCheckBody), async (c) => {
-    const { month, lineId, paid } = c.req.valid("json");
-    return (await setDreCheck(month, lineId, paid)) ? c.json({ ok: true }) : c.json(notFound, 404);
   });
 
 export const entryRoutes = new Hono()

@@ -631,8 +631,8 @@ fieldset { border: 0; margin: 0; padding: 0; }
 .chart-table .table-wrap { margin: 8px 0; }
 
 /* 11. DRE ------------------------------------------------------------------ */
-.dre-table .dre-group th { padding-top: 18px; font-size: 13px; color: var(--text-secondary); border-bottom: 1px solid var(--border); }
-.dre-table tbody:first-child .dre-group th { padding-top: 10px; }
+.dre-table .dre-start td { font-weight: 600; }
+.dre-table .dre-start .muted { display: block; font-weight: 400; }
 .dre-name { display: inline-flex; align-items: center; gap: 10px; }
 .dre-name .logo { width: 28px; height: 28px; border-radius: 8px; }
 .dre-name .muted { display: block; }
@@ -689,8 +689,3 @@ fieldset { border: 0; margin: 0; padding: 0; }
   .map-row { grid-template-columns: minmax(0, 1fr); }
 }
 .pay-outside { opacity: 0.55; }
-.dre-status { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; cursor: pointer; min-width: 84px; }
-.dre-status input:disabled { cursor: default; opacity: 0.8; }
-.dre-status-col { width: 120px; }
-.dre-table tr.is-paid td .money, .dre-table tr.is-paid .dre-name > span { color: var(--text-muted); }
-.dre-table tr.is-paid td.money { text-decoration: line-through; color: var(--text-muted); }
